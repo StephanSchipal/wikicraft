@@ -335,7 +335,7 @@ fn handle_mcp_jsonrpc(body: &[u8], ctx_lock: &Arc<Mutex<Ctx>>) -> (u16, Value) {
                 "jsonrpc": "2.0",
                 "id": id,
                 "result": {
-                    "protocolVersion": "2024-11-05",
+                    "protocolVersion": "2026-07-28",
                     "capabilities": {
                         "tools": {}
                     },
