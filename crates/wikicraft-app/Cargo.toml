@@ -5,6 +5,10 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[lib]
+name = "wikicraft_app"
+path = "src/lib.rs"
+
 [[bin]]
 name = "wikicraft"
 path = "src/main.rs"

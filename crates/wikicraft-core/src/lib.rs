@@ -1296,17 +1296,65 @@ pub fn dispatch(cmd: &Command, ctx: &mut Ctx) -> Result<Value, String> {
             let mut pages_created = 0usize;
             let mut adrs_created = 0usize;
 
-            let p1 = ("architecture/overview", "Architecture Overview", "DEMO. This seed is not a real company wiki.\n\n# WikiCraft Documentation Hub\n\nWelcome to **WikiCraft**, the local-first documentation, SQLite FTS5 search, and Architecture Decision Record (ADR) studio.\n\n## Core Subsystems\n- [[architecture/storage]]: Storage layer architecture, SQLite WAL, and schema design.\n- [[architecture/search]]: FTS5 full-text indexing, tokenizer, and query capabilities.\n- [[fleet/standards]]: Engineering standards, crash guarantees, and protocol conventions.\n- [[guides/getting-started]]: Guide for creating pages, linking documents, and recording decisions.\n\n## Architecture Decisions\nSee [[ADR-001]] for our initial decision on SQLite WAL and FTS5, and [[ADR-002]] for wiki-link bidirectional graph indexing.");
+            let starter_pages: &[(&str, &str, &str)] = &[
+                (
+                    "company/handbook",
+                    "Company Handbook (Start Here)",
+                    "# Company Knowledge Base & Handbook\n\nWelcome to your **company-wide internal wiki**. This is the single source of truth for how the business runs: policies, repeatable runbooks (SOPs), onboarding guides, client processes, and key decisions.\n\n## How to Use This Wiki\n- **Pages**: Browse or filter all documents in the left sidebar, click **Edit** to update any page in Markdown, or create new pages with slash-separated paths like `operations/shipping`.\n- **Search (FTS5)**: Instant full-text search across every page title and body with highlighted snippets.\n- **ADR Matrix**: Track important technical and business decisions (`proposed`, `accepted`, `rejected`, `superseded`).\n- **Wiki Graph**: Visualize `[[page-id]]` cross-links and incoming backlinks.\n\n## Core Company Pages\n- [[company/onboarding]]: Day-1 checklist for new employees and contractors.\n- [[operations/sop-guide]]: What an SOP is and how to write one.\n- [[operations/client-intake]]: Step-by-step SOP for onboarding a new client.\n- [[finance/quarterly-vat]]: Quarterly VAT filing and month-end close runbook.\n- [[policies/it-security]]: Devices, passwords, backups, and access policy.\n\n## Technical & Architecture Reference\n- [[architecture/overview]]: System overview and demo architecture notes.\n- [[guides/getting-started]]: Quick reference for WikiCraft features.",
+                ),
+                (
+                    "company/onboarding",
+                    "New Team Member Onboarding",
+                    "# New Team Member Onboarding\n\nUse this checklist whenever a new employee or contractor joins.\n\n## Before Day 1\n- Confirm signed contract and NDA are stored in Contracts.\n- Prepare workstation or hardware kit and log it in Assets.\n- Create email and repository accounts with least-privilege access (see [[policies/it-security]]).\n\n## Week 1\n- Read [[company/handbook]] and [[operations/sop-guide]].\n- Walk through time tracking, invoicing, and expense rules.\n- Pair on one real deliverable and schedule a Day-5 check-in.\n\nBack to [[company/handbook]].",
+                ),
+                (
+                    "operations/sop-guide",
+                    "What Is an SOP & How We Write Them",
+                    "# Standard Operating Procedures (SOPs)\n\nAn **SOP (Standard Operating Procedure)** is a short, repeatable, step-by-step runbook for recurring work so anyone on the team can execute it reliably without guessing.\n\n## When to Write an SOP\n- Any task performed more than twice (billing, VAT filing, client kickoff, releases, backups).\n- Anything where missing one step costs money, compliance, or client trust.\n\n## SOP Template\n1. **Purpose**: One sentence on what outcome this procedure achieves.\n2. **Trigger / Cadence**: When to run it (e.g. monthly, on new client, before release).\n3. **Steps**: Numbered, concrete actions in order.\n4. **Done Check**: How you verify it succeeded.\n\n## Existing SOPs\n- [[operations/client-intake]]\n- [[finance/quarterly-vat]]\n\nBack to [[company/handbook]].",
+                ),
+                (
+                    "operations/client-intake",
+                    "Client Intake & Kickoff SOP",
+                    "# Client Intake & Kickoff SOP\n\n**Trigger**: New client agrees to a proposal or retainer.\n\n## Steps\n1. Create the client record in CRM with billing email, legal entity, and VAT ID.\n2. Log the signed SOW / contract with value, start date, and renewal date.\n3. Create the initial project tasks and assign owners.\n4. Schedule a 30-minute kickoff call and share deliverables + communication channel.\n5. Issue the deposit or milestone invoice if required by the contract.\n\n## Done Check\nClient appears in CRM, contract is marked Active, and kickoff tasks are assigned.\n\nRelated: [[operations/sop-guide]], [[finance/quarterly-vat]], [[company/handbook]].",
+                ),
+                (
+                    "finance/quarterly-vat",
+                    "Quarterly VAT & Month-End Close SOP",
+                    "# Quarterly VAT & Month-End Close SOP\n\n**Cadence**: Monthly close by business day 5; quarterly VAT (USt-VA) before the 15th of the following month.\n\n## Steps\n1. Reconcile all bank accounts against paid invoices and logged expenses.\n2. Verify every deductible expense has a stored receipt and correct category.\n3. Check overdue invoices and send polite payment reminders.\n4. Export invoices and deductible expenses to CSV for tax advisor / filing.\n5. Save an Executive Cockpit snapshot recording cash, burn, and runway.\n\n## Done Check\nAll bank balances match statements, CSV exports archived, and filing receipt saved.\n\nRelated: [[operations/sop-guide]], [[company/handbook]].",
+                ),
+                (
+                    "policies/it-security",
+                    "IT, Backups & Access Policy",
+                    "# IT, Backups & Access Policy\n\n## Data & Local-First Storage\n- Business databases live locally in `%LOCALAPPDATA%` with automated encrypted backups.\n- Never commit `.env`, API keys, client PII, or production databases to git.\n\n## Access & Devices\n- Full-disk encryption enabled on every workstation and laptop.\n- Unique passwords stored in the team password manager with 2FA enabled.\n- Revoke repository, cloud, and email access on the same day a contractor or employee offboards.\n\nRelated: [[company/onboarding]], [[company/handbook]].",
+                ),
+                (
+                    "architecture/overview",
+                    "Architecture Overview",
+                    "DEMO. This seed is not a real company wiki.\n\n# WikiCraft Documentation Hub\n\nWelcome to **WikiCraft**, the local-first documentation, SQLite FTS5 search, and Architecture Decision Record (ADR) studio.\n\n## Core Subsystems\n- [[architecture/storage]]: Storage layer architecture, SQLite WAL, and schema design.\n- [[architecture/search]]: FTS5 full-text indexing, tokenizer, and query capabilities.\n- [[fleet/standards]]: Engineering standards, crash guarantees, and protocol conventions.\n- [[guides/getting-started]]: Guide for creating pages, linking documents, and recording decisions.\n- [[company/handbook]]: Company-wide internal handbook and SOP starter pack.\n\n## Architecture Decisions\nSee [[ADR-001]] for our initial decision on SQLite WAL and FTS5, and [[ADR-002]] for wiki-link bidirectional graph indexing.",
+                ),
+                (
+                    "architecture/storage",
+                    "Storage Layer Architecture",
+                    "# Storage Layer & WAL Design\n\nWikiCraft persists all pages, backlinks, and ADRs in a local SQLite database.\n\n## Key Properties\n- **Write-Ahead Logging (WAL)**: Concurrent reads during writes, sub-millisecond transactions.\n- **Embedded Simplicity**: Zero network dependencies, zero background daemons required.\n- **Cross-Links**: Automatically parsed from `[[page-slug]]` syntax.\n\nReferenced by [[architecture/overview]].",
+                ),
+                (
+                    "architecture/search",
+                    "FTS5 Search Engine",
+                    "# SQLite FTS5 Search Engine\n\nWikiCraft maintains a synchronous `pages_fts` virtual table powered by SQLite FTS5.\n\n## Features\n- Sub-millisecond prefix and phrase searches.\n- Automated snippet extraction highlighting matched terms.\n- Zero external search service requirements.\n\nSee [[architecture/overview]] and [[architecture/storage]].",
+                ),
+                (
+                    "fleet/standards",
+                    "Fleet Engineering Standards",
+                    "# Fleet Engineering Standards\n\nAll tools in the fleet follow unified protocols:\n1. **Zero-Crash Guarantee**: `#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]` enforced.\n2. **High-Contrast Theming**: Minimum 7:1 WCAG contrast on all text surfaces.\n3. **Event Bus Protocol**: Status changes publish signals across the fleet via `craft-biz` bus.\n\nSee [[architecture/overview]] and [[guides/getting-started]].",
+                ),
+                (
+                    "guides/getting-started",
+                    "Getting Started with WikiCraft",
+                    "# Getting Started Guide\n\n1. Start at [[company/handbook]] for the company knowledge base layout.\n2. Browse documentation in the **Pages** tree.\n3. Search across all articles instantly in the **Search** tab (SQLite FTS5).\n4. Inspect decision lifecycles in the **ADR Matrix** tab.\n5. Explore bidirectional cross-references in the **Wiki Graph** tab.\n\nBack to [[company/handbook]] or [[architecture/overview]].",
+                ),
+            ];
 
-            let p2 = ("architecture/storage", "Storage Layer Architecture", "# Storage Layer & WAL Design\n\nWikiCraft persists all pages, backlinks, and ADRs in a local SQLite database.\n\n## Key Properties\n- **Write-Ahead Logging (WAL)**: Concurrent reads during writes, sub-millisecond transactions.\n- **Embedded Simplicity**: Zero network dependencies, zero background daemons required.\n- **Cross-Links**: Automatically parsed from `[[page-slug]]` syntax.\n\nReferenced by [[architecture/overview]].");
-
-            let p3 = ("architecture/search", "FTS5 Search Engine", "# SQLite FTS5 Search Engine\n\nWikiCraft maintains a synchronous `pages_fts` virtual table powered by SQLite FTS5.\n\n## Features\n- Sub-millisecond prefix and phrase searches.\n- Automated snippet extraction highlighting matched terms.\n- Zero external search service requirements.\n\nSee [[architecture/overview]] and [[architecture/storage]].");
-
-            let p4 = ("fleet/standards", "Fleet Engineering Standards", "# Fleet Engineering Standards\n\nAll tools in the fleet follow unified protocols:\n1. **Zero-Crash Guarantee**: `#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)]` enforced.\n2. **High-Contrast Theming**: Minimum 7:1 WCAG contrast on all text surfaces.\n3. **Event Bus Protocol**: Status changes publish signals across the fleet via `craft-biz` bus.\n\nSee [[architecture/overview]] and [[guides/getting-started]].");
-
-            let p5 = ("guides/getting-started", "Getting Started with WikiCraft", "# Getting Started Guide\n\n1. Browse documentation in the **Pages** tree.\n2. Search across all articles instantly in the **Search** tab.\n3. Inspect decision lifecycles in the **ADR Matrix** tab.\n4. Explore bidirectional cross-references in the **Wiki Graph** tab.\n\nBack to [[architecture/overview]].");
-
-            for (id, title, content) in &[p1, p2, p3, p4, p5] {
+            for (id, title, content) in starter_pages {
                 if ctx.store.save_page(id, title, content).is_ok() {
                     let links = extract_wiki_links(content);
                     let _ = ctx.store.save_links(id, &links);
@@ -1639,5 +1687,29 @@ mod tests {
         assert_eq!(events.len(), 1);
         assert_eq!(events[0].kind, "adr.accepted");
         assert_eq!(events[0].payload["id"], "ADR-011");
+    }
+
+    #[test]
+    fn seed_demo_includes_company_handbook_sops_and_fts_search() {
+        let temp_dir =
+            std::env::temp_dir().join(format!("wiki_core_company_{}", uuid::Uuid::new_v4()));
+        let _ = std::fs::create_dir_all(&temp_dir);
+        let store = Store::open(&temp_dir.join("test.db")).unwrap();
+        let mut ctx = Ctx {
+            store,
+            confinement: Confinement(None),
+            bus: Bus::new(temp_dir.join("bus")),
+            actor: "test".to_string(),
+        };
+        let res = dispatch(&Command::SeedDemo, &mut ctx).unwrap();
+        assert!(res["pages_created"].as_u64().unwrap() >= 11);
+
+        let handbook = ctx.store.get_page("company/handbook").unwrap();
+        assert!(handbook.content.contains("company-wide internal wiki"));
+        let backlinks = ctx.store.get_backlinks("company/handbook").unwrap();
+        assert!(backlinks.len() >= 4);
+
+        let hits = ctx.store.search_pages("quarterly VAT").unwrap();
+        assert!(hits.iter().any(|h| h.id == "finance/quarterly-vat"));
     }
 }
