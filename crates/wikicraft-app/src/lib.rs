@@ -95,7 +95,20 @@ impl WikiCraftApp {
         &self.stats
     }
 
+    pub fn set_search(&mut self, query: &str) {
+        if self.search_query != query {
+            self.search_query.clear();
+            self.search_query.push_str(query);
+            if !query.trim().is_empty() {
+                self.run_search();
+            } else {
+                self.search_results.clear();
+            }
+        }
+    }
+
     pub fn render_embedded(&mut self, ui: &mut egui::Ui) {
+        self.settings.dark = ui.visuals().dark_mode;
         self.render_body(ui, false);
     }
 
